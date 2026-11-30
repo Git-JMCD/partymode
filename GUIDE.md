@@ -172,6 +172,26 @@ Each open Blender gets its own server: the first on 9900, a second on 9901, and 
 preferences show which. A terminal agent and the chat's agent can work in the same Blender: each edit
 is signed with who made it ("Agent (Codex): add wetness"), and they can leave each other notes.
 
+The server speaks both the 2025 MCP handshake and the stateless 2026-07-28 protocol, so newer and
+older clients both connect. Clients on the 2026 protocol (Claude Code 2.1.331 and later) also get:
+
+- **Long jobs as tasks.** An edit that runs longer than a few seconds, a `render_scene` and a
+  generation answer straight away with a task the client follows ("frame 40 of 120") while it carries
+  on with other work, instead of the agent waiting or polling `call_status` and `wait_for_job`.
+- **Questions in the client.** When a call needs your OK (a web search or download while "Ask before
+  the agent uses the web" is on, or changing an object another agent has claimed), the question
+  appears in the agent's own app with the choices, instead of only in Blender's chat. The chat's own
+  agents still ask in Blender.
+- **Skills.** The guide's topics (build, check, materials, recovery, agents, tools, export, lighting)
+  come as skills, `/partymode:build` and so on, that load only when the work needs them.
+
+The 2026 protocol has no sessions, so two agents of the same app look like one agent to PartyMode
+(their claims and notes merge). To tell them apart, give each its own address:
+
+```bash
+claude mcp add --transport http partymode http://127.0.0.1:9900/mcp?client=claude-lead
+```
+
 ### Without a Blender window (headless)
 
 To leave Blender running in the background with no window, start it with your file and the add-on's
